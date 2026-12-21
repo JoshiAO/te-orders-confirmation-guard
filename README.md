@@ -127,3 +127,4 @@ TE Orders Confirmation Guard/
 Website & Contact: [https://eikofisherman.web.app/contact](https://eikofisherman.web.app/contact)
 
 Copyright &copy; 2026 **Joshua Alforque Ocampo**. All Rights Reserved. See [LICENSE](./LICENSE) for details.
+
