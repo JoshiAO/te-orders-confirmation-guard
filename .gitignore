@@ -1,0 +1,19 @@
+# Secrets & private credentials (NEVER commit)
+/secrets
+secrets/
+config.local.json
+.env
+.env.*
+
+# Build outputs & distribution archives
+/dist
+dist/
+*.zip
+*.crx
+*.pem
+
+# Dependencies & OS/editor files
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/

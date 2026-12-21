@@ -1,0 +1,18 @@
+{
+  "name": "te-orders-confirmation-guard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "author": "Joshua Alforque Ocampo",
+  "license": "UNLICENSED",
+  "description": "Chrome Extension (MV3) to prevent transacting out-of-stock warehouse SKUs.",
+  "scripts": {
+    "build": "node scripts/build-dist.mjs",
+    "build:private": "node scripts/build-dist.mjs --obfuscate"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "javascript-obfuscator": "^4.1.1"
+  }
+}
+

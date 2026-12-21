@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TE Orders Confirmation Guard</title>
+  <link rel="stylesheet" href="./popup.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="../icons/icon128.png" alt="JoshiAO Logo" class="brand-icon" />
+        <div class="brand-text">
+          <h1>TE Orders Confirmation Guard</h1>
+          <span class="brand-sub">Warehouse Out-of-Stock Protection</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="license-pill" class="pill pill-neutral hidden">Checking...</span>
+        <button id="btn-reverify-header" class="icon-btn hidden" title="Re-verify license online" aria-label="Re-verify license">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- View 1: Loading -->
+    <section id="view-loading" class="view center-view">
+      <div class="spinner"></div>
+      <p class="muted-text">Verifying license status...</p>
+    </section>
+
+    <!-- View 2: Activation -->
+    <section id="view-activate" class="view hidden">
+      <div class="card auth-card">
+        <div class="auth-badge">License Activation</div>
+        <h2>Activate Extension</h2>
+        <p class="auth-desc">
+          Enter your activation code for <strong>TE Orders Confirmation Guard</strong> to verify access.
+        </p>
+
+        <form id="form-activate" class="stack-sm">
+          <label class="field-label" for="input-activation-code">Activation Code</label>
+          <input
+            id="input-activation-code"
+            type="text"
+            class="input input-mono"
+            placeholder="EIKO-XXXX-XXXX-XXXX"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+          <button id="btn-activate" type="submit" class="btn btn-primary btn-full">
+            Activate &amp; Verify
+          </button>
+        </form>
+
+        <div id="activate-error" class="alert alert-danger hidden"></div>
+
+        <div id="activate-contact-box" class="contact-box hidden">
+          <p class="contact-hint">Need help or want to request/renew access?</p>
+          <a
+            href="https://eikofisherman.web.app/contact"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline-danger btn-full"
+          >
+            Contact the Author
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 3: Blocked / Inactive / Grace Expired -->
+    <section id="view-blocked" class="view hidden">
+      <div class="card blocked-card">
+        <div class="blocked-icon" aria-hidden="true">!</div>
+        <h2 id="blocked-title">Extension Inactive</h2>
+        <p id="blocked-message" class="auth-desc">
+          This project is currently inactive. Please contact the author to restore access.
+        </p>
+
+        <a
+          href="https://eikofisherman.web.app/contact"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary btn-full"
+        >
+          Contact the Author
+        </a>
+
+        <div class="row-gap-sm mt-10">
+          <button id="btn-retry-verify" type="button" class="btn btn-secondary flex-1">
+            Retry Verification
+          </button>
+          <button id="btn-switch-code" type="button" class="btn btn-ghost flex-1">
+            Change Code
+          </button>
+        </div>
+
+        <div id="blocked-feedback" class="alert alert-warning hidden mt-10"></div>
+      </div>
+    </section>
+
+    <!-- View 4: Main Guard Workspace -->
+    <section id="view-main" class="view hidden">
+      <!-- Offline Grace Banner -->
+      <div id="grace-banner" class="grace-banner hidden">
+        <span id="grace-text">Offline grace period active</span>
+        <button id="btn-grace-verify" type="button" class="link-btn">Verify now</button>
+      </div>
+
+      <!-- Primary Scan Bar -->
+      <div class="scan-bar">
+        <button id="btn-find-sku" type="button" class="btn btn-primary btn-scan">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>Find SKU</span>
+        </button>
+        <button id="btn-clear-page" type="button" class="btn btn-secondary" title="Remove highlights and Findings panel from current page">
+          Clear Page
+        </button>
+      </div>
+
+      <!-- Toast / Status Feedback -->
+      <div id="main-toast" class="toast hidden"></div>
+
+      <!-- Input Mode Tabs -->
+      <div class="card panel">
+        <div class="tabs" role="tablist">
+          <button id="tab-manual" type="button" class="tab active" role="tab" aria-selected="true">
+            Manual Entry
+          </button>
+          <button id="tab-excel" type="button" class="tab" role="tab" aria-selected="false">
+            Import Excel / CSV
+          </button>
+        </div>
+
+        <!-- Panel: Manual Entry -->
+        <div id="panel-manual" class="tab-panel">
+          <form id="form-manual-sku" class="manual-form">
+            <div class="manual-inputs">
+              <input
+                id="input-sku-code"
+                type="text"
+                class="input input-mono"
+                placeholder="SKU Code *"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+              <input
+                id="input-sku-desc"
+                type="text"
+                class="input"
+                placeholder="Description (optional)"
+                autocomplete="off"
+              />
+            </div>
+            <button type="submit" class="btn btn-dark">Add</button>
+          </form>
+        </div>
+
+        <!-- Panel: Excel Import -->
+        <div id="panel-excel" class="tab-panel hidden">
+          <div class="import-mode-row">
+            <span class="import-mode-label">Import mode:</span>
+            <div class="segmented" role="radiogroup" aria-label="Excel import mode">
+              <button type="button" id="mode-add" class="seg-btn active" data-mode="add">
+                Add / Merge
+              </button>
+              <button type="button" id="mode-override" class="seg-btn" data-mode="override">
+                Override All
+              </button>
+            </div>
+          </div>
+
+          <label id="dropzone" class="dropzone" for="input-excel-file">
+            <input id="input-excel-file" type="file" accept=".xlsx,.xls,.csv" hidden />
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span class="dropzone-title">Click to choose Excel / CSV file</span>
+            <span class="dropzone-sub">Auto-detects SKU &amp; Description headers (fallback: Col A &amp; Col B)</span>
+          </label>
+
+          <div class="excel-footer">
+            <button id="btn-download-template" type="button" class="link-btn">
+              Download sample template (.xlsx)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SKU List Section -->
+      <div class="card sku-list-card">
+        <div class="sku-list-header">
+          <div class="sku-list-title-wrap">
+            <span class="sku-list-title">Out-of-Stock SKUs</span>
+            <span id="sku-count-badge" class="count-badge">0</span>
+          </div>
+          <div class="sku-list-controls">
+            <input
+              id="input-sku-search"
+              type="search"
+              class="input input-sm search-input"
+              placeholder="Search SKU..."
+            />
+            <button id="btn-clear-skus" type="button" class="btn btn-xs btn-ghost-danger" title="Remove all SKUs">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <ul id="sku-list" class="sku-list"></ul>
+        <div id="sku-empty" class="empty-state">
+          No out-of-stock SKUs loaded yet. Add one manually or import an Excel file.
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="app-footer">
+        <div class="footer-meta">
+          <span id="footer-key" class="footer-key"></span>
+          <span class="footer-copy">&copy; 2026 Joshua Alforque Ocampo</span>
+        </div>
+        <a
+          href="https://eikofisherman.web.app/contact"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-link"
+        >
+          Contact the Author
+        </a>
+      </footer>
+    </section>
+  </div>
+
+  <script src="../lib/xlsx.full.min.js"></script>
+  <script type="module" src="./popup.js"></script>
+</body>
+</html>
+
